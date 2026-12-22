@@ -5,7 +5,7 @@ A standalone build execution experiment, locally and on GitHub Actions.
 - `.woodpecker/`: permanent native workflows (replaces build.yml).
 - `job.yml`: work requested for this run, including parameters.
 - `run_job.py`: minimal invocation adapter, not an execution engine.
-- GitHub Actions: explicit trigger, checkout, tooling and evidence.
+- `.github/workflows/ci.yml`: CI orchestration (explicit trigger, checkout, tooling and evidence).
 
 Run from the checkout with Python, Git, Bash and Woodpecker CLI v3.21.0 on PATH:
 

@@ -1,4 +1,4 @@
-name: Woodpecker experiment
+name: CI
 
 on:
   issue_comment:
