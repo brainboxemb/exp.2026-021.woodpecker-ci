@@ -1,0 +1,7 @@
+# Native Woodpecker workflow: execute precisely one test.
+skip_clone: true
+steps:
+  - name: single-test
+    image: bash
+    commands:
+      - python -m pytest -q tests/test_sample.py::test_addition --junitxml=results/single.xml
