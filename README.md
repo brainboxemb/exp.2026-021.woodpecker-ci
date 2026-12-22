@@ -1,18 +1,19 @@
 # EXP-021 — Woodpecker CI
 
-Evaluate the upstream Woodpecker CLI as a standalone execution engine, locally and on GitHub Actions.
+A standalone build execution experiment, locally and on GitHub Actions.
 
-## Scope
+- `.woodpecker/`: permanent native workflows (replaces build.yml).
+- `job.yml`: work requested for this run, including parameters.
+- `run_job.py`: minimal invocation adapter, not an execution engine.
+- GitHub Actions: explicit trigger, checkout, tooling and evidence.
 
-1. Install the pinned upstream CLI and measure download, extraction and startup on Linux and Windows.
-2. Execute one selected Python test and then, on a separate request, the whole test file using native Woodpecker YAML.
-3. Check native failure propagation, test evidence and whether execution requires a second checkout.
-4. Trigger the same pipeline explicitly through GitHub comments and manual dispatch.
+Run from the checkout with Python, Git, Bash and Woodpecker CLI v3.21.0 on PATH:
 
-No CI server, Docker, custom executor, wheels, publication or automatic verification on commits and merges. This is a separate experiment; EXP-019 is not changed.
+```sh
+python -m pip install -r requirements-test.txt
+python run_job.py
+```
 
-Upstream references: [local execution](https://woodpecker-ci.org/docs/usage/local-execution), [local backend](https://woodpecker-ci.org/docs/administration/configuration/backends/local), [workflow syntax](https://woodpecker-ci.org/docs/usage/workflow-syntax).
+On GitHub, post `/woodpecker run` as owner or use manual dispatch. No automatic verification, packaging, Docker or server. This experiment covers build execution only; release, publication and other CI responsibilities are separate.
 
-## Status
-
-Initial experiment; measurements must come from actual runs.
+See [experiment and measurements](docs/experiment.md).

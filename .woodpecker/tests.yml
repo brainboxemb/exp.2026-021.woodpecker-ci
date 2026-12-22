@@ -1,0 +1,7 @@
+# Permanent native Woodpecker workflow, independent of job selection.
+skip_clone: true
+steps:
+  - name: pytest
+    image: bash
+    commands:
+      - python -m pytest -q "$${TEST_SELECTION}" --junitxml=results/tests.xml

@@ -1,7 +1,0 @@
-# Native Woodpecker workflow: execute both test cases.
-skip_clone: true
-steps:
-  - name: all-tests
-    image: bash
-    commands:
-      - python -m pytest -q tests/test_sample.py --junitxml=results/all.xml

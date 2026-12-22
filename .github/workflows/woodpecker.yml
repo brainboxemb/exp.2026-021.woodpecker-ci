@@ -4,12 +4,6 @@ on:
   issue_comment:
     types: [created]
   workflow_dispatch:
-    inputs:
-      target:
-        description: Native workflow to execute
-        type: choice
-        options: [single, all, failure]
-        default: single
 
 permissions:
   contents: read
@@ -20,9 +14,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.actor_id == format('{0}', github.event.repository.owner.id) &&
       (github.event_name == 'workflow_dispatch' ||
-       github.event.comment.body == '/woodpecker single' ||
-       github.event.comment.body == '/woodpecker all' ||
-       github.event.comment.body == '/woodpecker failure')
+       github.event.comment.body == '/woodpecker run')
     strategy:
       fail-fast: false
       matrix:
@@ -71,37 +63,12 @@ jobs:
         run: |
           set -o pipefail
           { time python -m pip install -r requirements-test.txt; } 2>&1 | tee results/python-setup.txt
-      - name: Execute selected native workflow
-        env:
-          TARGET: ${{ inputs.target || '' }}
-          COMMENT: ${{ github.event.comment.body || '' }}
+      - name: Execute job.yml
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
-            TARGET="${COMMENT#/woodpecker }"
-          fi
-          case "$TARGET" in
-            single) job=job.yml ;;
-            all) job=jobs/all.yml ;;
-            failure) job=jobs/failure.yml ;;
-            *) exit 2 ;;
-          esac
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf 'revision=%s\ntarget=%s\n' "$GITHUB_SHA" "$TARGET" | tee results/request.txt
-          # Local CLI reuses the checkout; no server or clone plugin.
-          set +e
-          { time woodpecker-cli exec --backend-engine local --repo-path . --pipeline-event manual "$job"; } 2>&1 | tee results/execution.txt
-          status=${PIPESTATUS[0]}
-          set -e
-          printf 'exit=%s\n' "$status" | tee -a results/request.txt
-          if [[ "$TARGET" == failure ]]; then
-            test "$status" -ne 0
-            test ! -e results/unexpected.txt
-            grep -q 'intentional-failure' results/execution.txt
-          else
-            test "$status" -eq 0
-            python -c 'import sys, xml.etree.ElementTree as E; cases=E.parse(sys.argv[1]).findall(".//testcase"); names=[c.attrib["name"] for c in cases]; print(names); assert names == sys.argv[2:]; assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)' "results/$TARGET.xml" test_addition $( [[ "$TARGET" == all ]] && echo test_multiplication )
-          fi
+          printf 'revision=%s\n' "$GITHUB_SHA" | tee results/request.txt
+          { time python run_job.py; } 2>&1 | tee results/execution.txt
       - name: Retain native evidence
         if: always()
         uses: actions/upload-artifact@v4
