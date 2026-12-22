@@ -41,4 +41,18 @@ A request executes only its named workflow on Linux and Windows, with the exact 
 
 ## Results
 
-No measured runs yet.
+### First single-test request
+
+[Run 51114064022](https://github.com/brainboxemb/exp.2026-021.woodpecker-ci/actions/runs/51114064022), source `30d020f66eb3f9e71e955e8f4f95ee43a717d136`.
+
+| Measurement | Linux x64 | Windows x64 |
+| --- | ---: | ---: |
+| Archive bytes | 21,387,681 | 21,762,515 |
+| Download | 0.494 s | 0.621 s |
+| Extraction | 0.232 s | Failed |
+| CLI version invocation | 0.015 s | Not run |
+| Python dependency installation | 5.965 s | Not run |
+| Complete Woodpecker invocation | 0.416 s | Not run |
+| Selected test | 1 passed (test_addition) | Not run |
+
+Linux completed successfully and retained the native JUnit report. Windows failed before execution because GNU tar interpreted the drive-letter archive path as a remote host. Use Python's standard ZIP extraction on Windows rather than GNU tar; this is an installation problem, not yet evidence about the local backend on Windows. The retry remains to be verified.

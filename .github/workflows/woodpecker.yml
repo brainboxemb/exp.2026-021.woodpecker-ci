@@ -60,7 +60,11 @@ jobs:
             "https://github.com/woodpecker-ci/woodpecker/releases/download/$VERSION/$asset" \
             -o "$install_dir/$asset" | tee results/install.txt
           echo "$digest  $install_dir/$asset" | sha256sum --check
-          { time tar -xf "$install_dir/$asset" -C "$install_dir"; } 2>&1 | tee -a results/install.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            { time python -m zipfile -e "$install_dir/$asset" "$install_dir"; } 2>&1 | tee -a results/install.txt
+          else
+            { time tar -xzf "$install_dir/$asset" -C "$install_dir"; } 2>&1 | tee -a results/install.txt
+          fi
           echo "$install_dir" >> "$GITHUB_PATH"
           { time "$install_dir/woodpecker-cli" --version; } 2>&1 | tee -a results/install.txt
       - name: Prepare Python tests
